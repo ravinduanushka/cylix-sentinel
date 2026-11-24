@@ -1,0 +1,21 @@
+# Web Framework & API Server
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+python-dotenv==1.0.1
+
+# Agentic AI & LLM Clients
+langgraph==0.2.34
+langchain-core==0.3.10
+langchain-groq==0.2.0
+groq==0.11.0
+huggingface-hub==0.25.2
+
+# Code Analysis & GitHub Integration
+PyGithub==2.4.0
+bandit==1.7.10
+
+# Lightweight Storage & Vector Memory (No C++ Build Tools needed)
+sqlalchemy==2.0.35
+faiss-cpu==1.9.0
