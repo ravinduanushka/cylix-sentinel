@@ -76,16 +76,17 @@ def auditor_node(state: SentinelState) -> dict:
 
 
 def exploit_writer_node(state: SentinelState) -> dict:
-    # Step 3: Write a deterministic unit test using unittest.mock.patch
+    # Step 3: Write a deterministic Python security verification test for the exact functions in Target Source Code
     module_name = state["file_path"].split("/")[-1].replace(".py", "")
     system_prompt = (
         "You are a Python security test engineer. Write a short, deterministic Python test script using "
-        f"`unittest.mock.patch` that imports `{module_name}` and verifies:\n"
-        "1. Passing a malicious payload like `'8.8.8.8; whoami'` to `ping_host` raises `ValueError` "
-        "(wrap in try/except ValueError).\n"
-        "2. Patching `subprocess.check_output` to return `'PING ok'` and calling `ping_host('example.com')` "
-        "returns `'PING ok'` without raising an exception.\n"
-        "Do NOT inspect `call_args` or assert specific command formats or `shell` keyword arguments. "
+        f"plain `assert` statements (do NOT use `unittest.TestCase`) that imports `{module_name}` and calls ONLY "
+        "the exact function names defined in the Target Source Code.\n"
+        "- For SQL injection (CWE-89): create a temporary in-memory sqlite3 database (`:memory:` or temp file), "
+        "insert a sample user row, verify a normal username returns that row, and verify `' OR '1'='1` returns `None`.\n"
+        "- For command injection (CWE-78): use `unittest.mock.patch` on `subprocess.check_output` and verify malicious "
+        "input raises `ValueError` while a valid hostname succeeds.\n"
+        "NEVER invent function names like `ping_host` unless it exists in Target Source Code. "
         "Return ONLY valid Python code inside ```python blocks."
     )
     user_prompt = (
