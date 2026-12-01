@@ -48,7 +48,7 @@ def auditor_node(state: SentinelState) -> dict:
         "Write clear, plain text descriptions without any markdown backticks (`) or formatting symbols. "
         "Respond strictly in valid JSON with keys: "
         '{"has_vulnerability": bool, "cwe_id": "CWE-XXX", "cvss_score": float, '
-        '"severity": "LOW|MEDIUM|HIGH|CRITICAL", "description_en": "...", "description_si": "..."}'
+        '"severity": "LOW|MEDIUM|HIGH|CRITICAL", "description_en": "..."}'
     )
     user_prompt = (
         f"File: {state['file_path']}\n"
@@ -62,7 +62,6 @@ def auditor_node(state: SentinelState) -> dict:
 
     has_vuln = bool(parsed.get("has_vulnerability", len(state["bandit_findings"]) > 0))
     desc_en = str(parsed.get("description_en", "Potential security vulnerability detected.")).replace("`", "")
-    desc_si = str(parsed.get("description_si", "ආරක්ෂක දුර්වලතාවයක් හඳුනාගෙන ඇත.")).replace("`", "")
 
     return {
         "has_vulnerability": has_vuln,
@@ -70,7 +69,7 @@ def auditor_node(state: SentinelState) -> dict:
         "cvss_score": float(parsed.get("cvss_score", 7.5 if has_vuln else 0.0)),
         "severity": parsed.get("severity", "HIGH" if has_vuln else "NONE"),
         "description_en": desc_en,
-        "description_si": desc_si,
+        "description_si": "",
         "tokens_used": state["tokens_used"] + res["tokens"],
         "status": "audit_completed",
     }
@@ -207,8 +206,7 @@ def reporter_node(state: SentinelState) -> dict:
         pr_body = (
             f"### Automated Security Remediation by CodeGuard AI\n\n"
             f"- **Vulnerability:** `{state['cwe_id']}` ({state['severity']} | CVSS {state['cvss_score']})\n"
-            f"- **Summary (EN):** {state['description_en']}\n"
-            f"- **Summary (SI):** {state['description_si']}\n"
+            f"- **Summary:** {state['description_en']}\n"
             f"- **Sandbox Verification:** Passed after {state['retry_count'] + 1} attempt(s)\n\n"
             f"*Please review the diff below and merge when ready.*"
         )

@@ -347,7 +347,6 @@ export default function App() {
                       </div>
 
                       <p className="text-sm text-slate-800">{f.description_en}</p>
-                      <p className="text-xs text-slate-600">{f.description_si}</p>
 
                       {f.patch_diff && (
                         <div>
