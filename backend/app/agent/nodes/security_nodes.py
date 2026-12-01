@@ -82,11 +82,12 @@ def exploit_writer_node(state: SentinelState) -> dict:
         "You are a Python security test engineer. Write a short, deterministic Python test script using "
         f"plain `assert` statements (do NOT use `unittest.TestCase`) that imports `{module_name}` and calls ONLY "
         "the exact function names defined in the Target Source Code.\n"
-        "- For SQL injection (CWE-89): create a temporary in-memory sqlite3 database (`:memory:` or temp file), "
-        "insert a sample user row, verify a normal username returns that row, and verify `' OR '1'='1` returns `None`.\n"
+        "- For SQL injection (CWE-89): create a temporary SQLite database inside `tempfile.TemporaryDirectory()`, "
+        "insert a sample user row, ALWAYS call `conn.close()` immediately after setup so the file is unlocked on Windows, "
+        "verify a normal username returns that row, and verify `' OR '1'='1` returns `None`. Do NOT call `os.remove()`.\n"
         "- For command injection (CWE-78): use `unittest.mock.patch` on `subprocess.check_output` and verify malicious "
         "input raises `ValueError` while a valid hostname succeeds.\n"
-        "NEVER invent function names like `ping_host` unless it exists in Target Source Code. "
+        "NEVER invent function names that do not exist in Target Source Code. "
         "Return ONLY valid Python code inside ```python blocks."
     )
     user_prompt = (
