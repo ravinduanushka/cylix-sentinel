@@ -87,6 +87,10 @@ def exploit_writer_node(state: SentinelState) -> dict:
         "verify a normal username returns that row, and verify `' OR '1'='1` returns `None`. Do NOT call `os.remove()`.\n"
         "- For command injection (CWE-78): use `unittest.mock.patch` on `subprocess.check_output` and verify malicious "
         "input raises `ValueError` while a valid hostname succeeds.\n"
+        "- For path traversal (CWE-22): use `tempfile.TemporaryDirectory()`, create a valid file inside `base_dir` and a "
+        "secret file outside `base_dir`, verify reading the valid file succeeds, and wrap the traversal call "
+        "(`../secret.txt`) in `try ... except (ValueError, PermissionError, OSError):` asserting that an exception is raised "
+        "and the secret content is NEVER returned.\n"
         "NEVER invent function names that do not exist in Target Source Code. "
         "Return ONLY valid Python code inside ```python blocks."
     )
