@@ -193,9 +193,9 @@ def reporter_node(state: SentinelState) -> dict:
     draft_url = None
 
     if state["has_vulnerability"] and state["verification_passed"]:
-        pr_title = f"[Cylix Sentinel] Security Fix: {state['cwe_id']} in {state['file_path']}"
+        pr_title = f"[CodeGuard AI] Security Fix: {state['cwe_id']} in {state['file_path']}"
         pr_body = (
-            f"### Automated Security Remediation by Cylix Sentinel\n\n"
+            f"### Automated Security Remediation by CodeGuard AI\n\n"
             f"- **Vulnerability:** `{state['cwe_id']}` ({state['severity']} | CVSS {state['cvss_score']})\n"
             f"- **Summary (EN):** {state['description_en']}\n"
             f"- **Summary (SI):** {state['description_si']}\n"
