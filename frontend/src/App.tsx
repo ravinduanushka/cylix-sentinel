@@ -78,6 +78,15 @@ export default function App() {
     }
   };
 
+  const handleClearReflections = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/reflections`, { method: 'DELETE' });
+      if (res.ok) setReflections([]);
+    } catch (err) {
+      console.error('Failed to clear reflections:', err);
+    }
+  };
+
   const handleManualScan = async (e: React.FormEvent) => {
     e.preventDefault();
     setScanning(true);
@@ -380,11 +389,20 @@ export default function App() {
         {/* Agent Self-Reflection Memory Logs */}
         {reflections.length > 0 && (
           <section className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-1 h-4 rounded-full bg-[#c83232]" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                REFLEXION LOOP SELF-CORRECTION HISTORY
-              </h2>
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="w-1 h-4 rounded-full bg-[#c83232]" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  REFLEXION LOOP SELF-CORRECTION HISTORY
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={handleClearReflections}
+                className="text-xs px-2.5 py-1 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium transition-colors"
+              >
+                Clear History
+              </button>
             </div>
             <div className="space-y-2">
               {reflections.map((ref) => (

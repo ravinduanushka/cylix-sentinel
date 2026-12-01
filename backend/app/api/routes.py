@@ -173,3 +173,15 @@ def delete_audit(audit_id: int):
         return {"deleted": True, "audit_id": audit_id}
     finally:
         db.close()
+
+
+@router.delete("/reflections")
+def clear_reflections():
+    # Clear all reflection log entries from SQLite
+    db = SessionLocal()
+    try:
+        db.query(ReflectionLog).delete()
+        db.commit()
+        return {"cleared": True}
+    finally:
+        db.close()
