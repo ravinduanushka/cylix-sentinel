@@ -45,6 +45,7 @@ def auditor_node(state: SentinelState) -> dict:
     system_prompt = (
         "You are an expert DevSecOps security auditor. Analyze the Python code, AST slices, "
         "and static analysis hints for real security vulnerabilities (OWASP Top 10 / CWE). "
+        "Write clear, plain text descriptions without any markdown backticks (`) or formatting symbols. "
         "Respond strictly in valid JSON with keys: "
         '{"has_vulnerability": bool, "cwe_id": "CWE-XXX", "cvss_score": float, '
         '"severity": "LOW|MEDIUM|HIGH|CRITICAL", "description_en": "...", "description_si": "..."}'
@@ -60,13 +61,16 @@ def auditor_node(state: SentinelState) -> dict:
     parsed = _extract_json(res["content"])
 
     has_vuln = bool(parsed.get("has_vulnerability", len(state["bandit_findings"]) > 0))
+    desc_en = str(parsed.get("description_en", "Potential security vulnerability detected.")).replace("`", "")
+    desc_si = str(parsed.get("description_si", "ආරක්ෂක දුර්වලතාවයක් හඳුනාගෙන ඇත.")).replace("`", "")
+
     return {
         "has_vulnerability": has_vuln,
         "cwe_id": parsed.get("cwe_id", "CWE-78" if has_vuln else "NONE"),
         "cvss_score": float(parsed.get("cvss_score", 7.5 if has_vuln else 0.0)),
         "severity": parsed.get("severity", "HIGH" if has_vuln else "NONE"),
-        "description_en": parsed.get("description_en", "Potential security vulnerability detected."),
-        "description_si": parsed.get("description_si", "ආරක්ෂක දුර්වලතාවයක් හඳුනාගෙන ඇත."),
+        "description_en": desc_en,
+        "description_si": desc_si,
         "tokens_used": state["tokens_used"] + res["tokens"],
         "status": "audit_completed",
     }
@@ -77,9 +81,13 @@ def exploit_writer_node(state: SentinelState) -> dict:
     module_name = state["file_path"].split("/")[-1].replace(".py", "")
     system_prompt = (
         "You are a security test engineer. Write a self-contained Python test script using `assert` "
-        f"that imports `{module_name}` and verifies that malicious inputs are safely blocked or handled, "
-        "while normal valid inputs still work properly. "
-        "Return ONLY valid Python code inside ```python blocks. Do not use external network calls."
+        f"and `unittest.mock.patch` that imports `{module_name}` and verifies two things:\n"
+        "1. Malicious inputs (such as `; id`, `&& whoami`, `| ls`) raise ValueError or do not execute shell=True.\n"
+        "2. Normal valid inputs (such as `'example.com'`) succeed when subprocess functions are mocked: "
+        "do NOT assert `shell=True` or exact string arguments; simply assert `mock_fn.called` and "
+        "verify `mock_fn.call_args.kwargs.get('shell') is not True`.\n"
+        "NEVER execute real network calls or OS commands in the test. "
+        "Return ONLY valid Python code inside ```python blocks."
     )
     user_prompt = (
         f"Module to import: {module_name}\n"
@@ -109,6 +117,8 @@ def patch_engineer_node(state: SentinelState) -> dict:
     system_prompt = (
         "You are a senior security software engineer. Fix the security vulnerability in the given Python file "
         "while preserving all legitimate functionality and function signatures. "
+        "NEVER use shell=True, eval(), exec(), or os.system(); always use shell=False with list arguments "
+        "and parameterized queries so static analyzers like Bandit report zero HIGH or MEDIUM issues. "
         "Return ONLY the complete, valid remediated Python file inside ```python blocks."
     )
     user_prompt = (

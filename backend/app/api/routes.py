@@ -158,3 +158,18 @@ def list_audits():
         return {"audits": audit_list, "reflections": reflection_list}
     finally:
         db.close()
+
+
+@router.delete("/audits/{audit_id}")
+def delete_audit(audit_id: int):
+    # Delete a specific audit run and its associated findings from SQLite
+    db = SessionLocal()
+    try:
+        audit = db.query(AuditRun).filter(AuditRun.id == audit_id).first()
+        if not audit:
+            raise HTTPException(status_code=404, detail="Audit record not found")
+        db.delete(audit)
+        db.commit()
+        return {"deleted": True, "audit_id": audit_id}
+    finally:
+        db.close()

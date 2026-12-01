@@ -65,6 +65,19 @@ export default function App() {
     fetchAudits();
   }, []);
 
+  const handleDeleteAudit = async (auditId: number) => {
+    try {
+      const res = await fetch(`${API_BASE}/audits/${auditId}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setAudits((prev) => prev.filter((item) => item.id !== auditId));
+      }
+    } catch (err) {
+      console.error('Failed to delete audit:', err);
+    }
+  };
+
   const handleManualScan = async (e: React.FormEvent) => {
     e.preventDefault();
     setScanning(true);
@@ -275,6 +288,29 @@ export default function App() {
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
                       {run.status}
                     </span>
+                    <button
+                      onClick={() => handleDeleteAudit(run.id)}
+                      title={`Delete Audit #${run.id}`}
+                      aria-label={`Delete Audit #${run.id}`}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-[#b91c1c] hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                        <line x1="10" y1="11" x2="10" y2="17" />
+                        <line x1="14" y1="11" x2="14" y2="17" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
 
