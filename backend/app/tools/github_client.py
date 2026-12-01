@@ -52,14 +52,26 @@ class GitHubToolClient:
             # Branch already exists; continue updating file on existing branch
             pass
 
-        existing_file = repo.get_contents(file_path, ref=fix_branch)
-        repo.update_file(
-            path=file_path,
-            message=f"security(sentinel): remediate vulnerability in {file_path}",
-            content=patched_content,
-            sha=existing_file.sha,
-            branch=fix_branch,
-        )
+        commit_message = f"security(sentinel): remediate vulnerability in {file_path}"
+        try:
+            existing_file = repo.get_contents(file_path, ref=fix_branch)
+            repo.update_file(
+                path=file_path,
+                message=commit_message,
+                content=patched_content,
+                sha=existing_file.sha,
+                branch=fix_branch,
+            )
+        except GithubException as exc:
+            if exc.status != 404:
+                raise
+            # File was newly added in the PR and does not exist on base_branch yet
+            repo.create_file(
+                path=file_path,
+                message=commit_message,
+                content=patched_content,
+                branch=fix_branch,
+            )
 
         draft_pr = repo.create_pull(
             title=pr_title,
